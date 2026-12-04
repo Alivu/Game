@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматы онлайн</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- ========== АВТОРИЗАЦИЯ ========== -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <h1>♟ ШАХМАТЫ</h1>
+            <p class="sub">Войдите или зарегистрируйтесь — нужен только ник и пароль</p>
+            <div class="field">
+                <label>Ник</label>
+                <input class="input" id="auth-nick" placeholder="Ваш ник" maxlength="20" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>Пароль</label>
+                <input class="input" id="auth-pass" type="password" placeholder="Пароль" autocomplete="current-password">
+            </div>
+            <div class="error" id="auth-error"></div>
+            <button class="btn" id="auth-btn">Войти / Зарегистрироваться</button>
+        </div>
+    </div>
+
+    <!-- ========== ЛОББИ ========== -->
+    <div id="lobby-screen" class="hidden">
+        <div class="top-bar">
+            <h1>♟ Шахматы онлайн</h1>
+            <div class="user-info">
+                <span>Вы: <span class="nick" id="user-nick"></span></span>
+                <button class="btn secondary" id="logout-btn" style="padding:8px 16px;font-size:13px;">Выйти</button>
+            </div>
+        </div>
+        <div class="lobby-grid">
+            <div>
+                <div class="panel" style="margin-bottom:20px;">
+                    <h2>Создать матч</h2>
+                    <div class="row" style="margin-bottom:12px;">
+                        <button class="btn" id="create-open-btn">🔓 Открытый матч</button>
+                        <button class="btn secondary" id="create-private-btn">🔒 Приватный матч</button>
+                    </div>
+                    <p style="font-size:12px;color:rgba(255,255,255,0.5);">
+                        🎲 При создании броском костей решается, кто играет за белых. Ожидайте входа другого игрока.
+                    </p>
+                </div>
+
+                <div class="panel">
+                    <h2>Открытые матчи</h2>
+                    <div id="open-matches-list"><div class="empty">Нет открытых матчей. Создайте свой!</div></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>🏆 Топ-10 игроков</h2>
+                <div class="top-list" id="top-list">
+                    <div class="empty">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ОЖИДАНИЕ ОППОНЕНТА ========== -->
+    <div id="waiting-screen" class="hidden">
+        <div class="panel" style="max-width:500px;margin:60px auto;text-align:center;">
+            <h2 style="margin-bottom:20px;">Ожидание оппонента</h2>
+            <div class="waiting-anim">⏳ Ожидаем входа другого игрока...</div>
+            <div style="margin:24px 0;padding:16px;background:rgba(255,255,255,0.04);border-radius:12px;">
+                <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:8px;">Код матча</p>
+                <div style="font-size:28px;font-weight:800;letter-spacing:4px;color:#00d4ff;" id="match-code">--------</div>
+                <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:10px;" id="waiting-color-info"></p>
+            </div>
+            <button class="btn danger" id="cancel-match-btn">Отменить матч</button>
+        </div>
+    </div>
+
+    <!-- ========== ИГРА ========== -->
+    <div id="game-screen" class="hidden">
+        <div class="top-bar">
+            <h1>♟ Матч</h1>
+            <button class="btn secondary" id="leave-game-btn">Покинуть матч</button>
+        </div>
+        <div class="game-layout">
+            <div class="board-wrapper">
+                <div id="board"></div>
+                <div class="overlay" id="game-overlay">
+                    <h2 id="overlay-title">Матч</h2>
+                    <p id="overlay-text"></p>
+                    <button class="btn" id="overlay-btn">В лобби</button>
+                </div>
+            </div>
+            <div>
+                <div class="status" id="game-status">Ожидание...</div>
+                <div class="players-info">
+                    <div class="player-row" id="opponent-row">
+                        <span><span class="color-dot" id="opp-dot"></span><span id="opponent-name">Оппонент</span></span>
+                        <span id="opponent-color-label" style="font-size:12px;color:rgba(255,255,255,0.5);"></span>
+                    </div>
+                    <div class="player-row" id="self-row">
+                        <span><span class="color-dot" id="self-dot"></span><span id="self-name">Вы</span></span>
+                        <span id="self-color-label" style="font-size:12px;color:rgba(255,255,255,0.5);"></span>
+                    </div>
+                </div>
+                <div class="panel" style="margin-bottom:14px;">
+                    <h2>История ходов</h2>
+                    <div class="move-history" id="history"></div>
+                </div>
+                <div class="panel" style="margin-bottom:14px;">
+                    <h2>Взятые фигуры</h2>
+                    <div class="captured" id="captured-white"></div>
+                    <div style="margin-top:6px;border-top:1px solid rgba(255,255,255,0.08);padding-top:6px;">
+                        <div class="captured" id="captured-black"></div>
+                    </div>
+                </div>
+                <button class="btn danger" id="resign-btn" style="width:100%;">Сдаться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка пароля для приватного матча -->
+    <div id="password-modal" class="modal-bg hidden">
+        <div class="modal">
+            <h2>🔒 Приватный матч</h2>
+            <p style="color:rgba(255,255,255,0.6);font-size:13px;margin-bottom:16px;" id="modal-creator"></p>
+            <div class="field">
+                <label>Пароль матча</label>
+                <input class="input" id="modal-pass" type="password" placeholder="Введите пароль">
+            </div>
+            <div class="error" id="modal-error"></div>
+            <div class="row">
+                <button class="btn secondary" id="modal-cancel">Отмена</button>
+                <button class="btn" id="modal-join">Присоединиться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка создания приватного -->
+    <div id="create-modal" class="modal-bg hidden">
+        <div class="modal">
+            <h2>🔒 Создать приватный матч</h2>
+            <div class="field">
+                <label>Пароль для входа</label>
+                <input class="input" id="create-pass" type="password" placeholder="Придумайте пароль">
+            </div>
+            <div class="error" id="create-error"></div>
+            <div class="row">
+                <button class="btn secondary" id="create-cancel">Отмена</button>
+                <button class="btn" id="create-confirm">Создать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка "матч занят / приватный" -->
+    <div id="join-code-modal" class="modal-bg hidden">
+        <div class="modal">
+            <h2>Присоединиться по коду</h2>
+            <div class="field">
+                <label>Код матча</label>
+                <input class="input" id="join-code" placeholder="8 символов" maxlength="8">
+            </div>
+            <div class="field">
+                <label>Пароль (если приватный)</label>
+                <input class="input" id="join-code-pass" type="password" placeholder="Необязательно">
+            </div>
+            <div class="error" id="join-code-error"></div>
+            <div class="row">
+                <button class="btn secondary" id="join-code-cancel">Отмена</button>
+                <button class="btn" id="join-code-confirm">Войти</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
